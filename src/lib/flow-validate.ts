@@ -122,7 +122,8 @@ export function flowKgWheelStrings(): string[] {
 }
 
 export function flowLbWheelStrings(): string[] {
-  const lo = Math.round(kgToLb(WEIGHT_MIN_KG));
-  const hi = Math.round(kgToLb(WEIGHT_MAX_KG));
-  return Array.from({ length: hi - lo + 1 }, (_, i) => String(lo + i));
+  /** `round(kg→lb)` then `lb→kg` can fall outside [MIN, MAX] (e.g. 66 lb < 30 kg, 441 lb > 200 kg). */
+  const lo = Math.ceil(kgToLb(WEIGHT_MIN_KG));
+  const hi = Math.floor(kgToLb(WEIGHT_MAX_KG));
+  return Array.from({ length: Math.max(0, hi - lo + 1) }, (_, i) => String(lo + i));
 }

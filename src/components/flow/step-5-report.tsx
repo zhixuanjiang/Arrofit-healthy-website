@@ -20,8 +20,22 @@ import {
   weeklyRateKg,
 } from "@/lib/health";
 import { formatHeight, formatWeight, kgToLb, roundHalf } from "@/lib/units";
-import type { Units } from "@/store/app-store";
+import type { Frequency, Units } from "@/store/app-store";
 import { useAppStore } from "@/store/app-store";
+
+/** Step 3 `Frequency` is 0–3 (tiers), not literal sessions/week — use copy, not the raw number. */
+function trendInlineFreqKey(f: Frequency): MessageKey {
+  switch (f) {
+    case 0:
+      return "step5.trendInlineFreq.0";
+    case 1:
+      return "step5.trendInlineFreq.1";
+    case 2:
+      return "step5.trendInlineFreq.2";
+    default:
+      return "step5.trendInlineFreq.3";
+  }
+}
 
 function easeInOutCubic(t: number): number {
   const x = Math.min(1, Math.max(0, t));
@@ -175,7 +189,7 @@ export function Step5Report() {
       };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl">
+    <div className="relative overflow-x-clip overflow-y-visible rounded-2xl">
       <ReportBackdrop reduce={Boolean(reduceMotion)} />
       <motion.div
         className="relative z-10 space-y-6"
@@ -195,22 +209,25 @@ export function Step5Report() {
           </p>
         </motion.div>
 
-        <motion.div variants={reportItem} className="grid grid-cols-3 gap-2 sm:gap-3">
-          <motion.div whileHover={hoverLift} className="min-w-0">
+        <motion.div
+          variants={reportItem}
+          className="grid grid-cols-3 items-stretch gap-2 sm:gap-3"
+        >
+          <motion.div whileHover={hoverLift} className="flex h-full min-h-0 min-w-0">
             <Metric
               label={locale === "zh" ? "身高" : "Height"}
               value={flow.heightCm ? formatHeight(flow.heightCm, flow.units) : "—"}
               sub={locale === "zh" ? "用于 BMI 与趋势估算" : "Used for BMI & trend"}
             />
           </motion.div>
-          <motion.div whileHover={hoverLift} className="min-w-0">
+          <motion.div whileHover={hoverLift} className="flex h-full min-h-0 min-w-0">
             <Metric
               label={locale === "zh" ? "当前体重" : "Current"}
               value={flow.weightKg ? formatWeight(flow.weightKg, flow.units) : "—"}
               sub={locale === "zh" ? "起点" : "Starting point"}
             />
           </motion.div>
-          <motion.div whileHover={hoverLift} className="min-w-0">
+          <motion.div whileHover={hoverLift} className="flex h-full min-h-0 min-w-0">
             <Metric
               label={locale === "zh" ? "目标体重" : "Target"}
               value={flow.targetWeightKg ? formatWeight(flow.targetWeightKg, flow.units) : "—"}
@@ -277,8 +294,8 @@ export function Step5Report() {
           </motion.div>
         </motion.div>
 
-        <motion.div variants={reportItem} whileHover={hoverLift}>
-          <Card className="relative overflow-hidden border-border/80 bg-surface/90 p-4 shadow-[var(--shadow-sm)] backdrop-blur-[2px] sm:p-5">
+        <motion.div variants={reportItem} whileHover={hoverLift} className="min-w-0">
+          <Card className="relative overflow-visible border-border/80 bg-surface/90 p-4 shadow-[var(--shadow-sm)] backdrop-blur-[2px] sm:p-5">
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/25 to-transparent"
               aria-hidden
@@ -286,11 +303,11 @@ export function Step5Report() {
             <div className="mb-3 flex flex-row flex-wrap items-start justify-between gap-2">
           <div>
             <div className="text-sm font-semibold text-foreground">{t("step5.trendTitle")}</div>
-            {chart?.linked && plan && flow.goal !== undefined ? (
+            {chart?.linked && plan && flow.goal !== undefined && flow.frequency !== undefined ? (
               <div className="text-xs text-muted">
                 {locale === "zh"
-                  ? `按「${t(`step1.goal.${flow.goal}` as MessageKey)}」与每周 ${flow.frequency} 次训练估算 · ${REPORT_TREND_WEEKS} 周趋势预览`
-                  : `Paced for ${t(`step1.goal.${flow.goal}` as MessageKey)} · ${flow.frequency}x/wk · ${REPORT_TREND_WEEKS}-wk trend preview`}
+                  ? `按「${t(`step1.goal.${flow.goal}` as MessageKey)}」与${t(trendInlineFreqKey(flow.frequency))}估算 · ${REPORT_TREND_WEEKS} 周趋势预览`
+                  : `Paced for ${t(`step1.goal.${flow.goal}` as MessageKey)} — ${t(trendInlineFreqKey(flow.frequency))} · ${REPORT_TREND_WEEKS}-wk trend preview`}
               </div>
             ) : (
               <div className="text-xs text-muted">
@@ -332,22 +349,22 @@ export function Step5Report() {
           <div className="text-xs font-semibold tracking-[0.22em] text-muted">
             {t("step5.planTitle")}
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-            <motion.div whileHover={hoverLift} className="min-w-0">
+          <div className="mt-3 grid grid-cols-3 items-stretch gap-2 sm:gap-3">
+            <motion.div whileHover={hoverLift} className="flex h-full min-h-0 min-w-0">
               <Metric
                 label={t("step5.planWeeklyPace")}
                 value={formatWeight(roundHalf(plan.rate), flow.units)}
                 sub={t("step5.planWeeklyPaceSub")}
               />
             </motion.div>
-            <motion.div whileHover={hoverLift} className="min-w-0">
+            <motion.div whileHover={hoverLift} className="flex h-full min-h-0 min-w-0">
               <Metric
                 label={t("step5.planTotalChange")}
                 value={formatWeight(roundHalf(plan.diff), flow.units)}
                 sub={t("step5.planTotalChangeSub")}
               />
             </motion.div>
-            <motion.div whileHover={hoverLift} className="min-w-0">
+            <motion.div whileHover={hoverLift} className="flex h-full min-h-0 min-w-0">
               <Metric
                 label={t("step5.planDuration")}
                 value={`${REPORT_TREND_WEEKS}`}
@@ -449,6 +466,7 @@ function TrendChart({
   linked: boolean;
   weeklyRateKg: number;
 }) {
+  const t = useT();
   const gid = useId().replace(/:/g, "");
   const reduceMotion = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -512,17 +530,35 @@ function TrendChart({
   const hoverDisplayWeek =
     hoverWeek !== null ? hoverWeek + 1 : null;
 
+  /** Right-side weeks: anchor card to the left of the point so it stays on-screen. */
+  const tooltipAnchorPct =
+    hover !== null ? Math.min(96, Math.max(4, hover.xPct)) : 50;
+  const tooltipOuterTransform =
+    hover !== null
+      ? tooltipAnchorPct >= 58
+        ? "translateX(calc(-100% - 10px))"
+        : tooltipAnchorPct <= 42
+          ? "translateX(10px)"
+          : "translateX(-50%)"
+      : "translateX(-50%)";
+
+  /** 贴边展开时以图表容器宽度为上限，不再用 280px 把框压窄。 */
+  const tooltipFlip =
+    hover !== null && (tooltipAnchorPct >= 58 || tooltipAnchorPct <= 42);
+
   return (
     <div
       ref={wrapRef}
-      className="relative overflow-hidden rounded-2xl border border-border bg-surface"
+      className="relative min-w-0 overflow-visible rounded-2xl border border-border bg-surface"
       onMouseLeave={() => setHover(null)}
       onBlur={() => setHover(null)}
       onTouchEnd={() => setHover(null)}
     >
       <svg
         viewBox={`0 0 ${w} ${viewH}`}
-        className="h-[188px] w-full touch-none select-none"
+        preserveAspectRatio="xMidYMid meet"
+        className="block h-auto w-full max-w-full touch-none select-none [overflow:visible]"
+        style={{ aspectRatio: `${w} / ${viewH}` }}
         onMouseMove={onMove}
         onTouchStart={(e) => {
           const touch = e.touches[0];
@@ -658,66 +694,91 @@ function TrendChart({
           );
         })}
 
-        {[0, 3, 7, 11].map((weekIdx) => (
-          <text
-            key={weekIdx}
-            x={xs[weekIdx]}
-            y={plotFloor + tickBand * 0.62}
-            textAnchor="middle"
-            fill="rgb(120 106 94 / 0.85)"
-            style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.12em" }}
-          >
-            {locale === "zh" ? `${weekIdx + 1}周` : `W${weekIdx + 1}`}
-          </text>
-        ))}
+        {[0, 3, 7, 11].map((weekIdx) => {
+          const anchor =
+            weekIdx === 0 ? "start" : weekIdx === points.length - 1 ? "end" : "middle";
+          return (
+            <text
+              key={weekIdx}
+              x={xs[weekIdx]}
+              y={plotFloor + tickBand * 0.62}
+              textAnchor={anchor}
+              fill="rgb(120 106 94 / 0.85)"
+              style={{
+                fontSize: weekIdx === 0 || weekIdx === points.length - 1 ? 9 : 10,
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+              }}
+            >
+              {locale === "zh" ? `${weekIdx + 1}周` : `W${weekIdx + 1}`}
+            </text>
+          );
+        })}
       </svg>
 
       <AnimatePresence>
         {hoverWeek !== null && hoverKg !== null && hover && hoverDisplayWeek !== null && (
           <motion.div
-            className="pointer-events-none absolute bottom-10 z-10 max-w-[min(92%,280px)] rounded-xl border border-border bg-surface-2/95 px-3 py-2 text-left shadow-[var(--shadow-sm)] backdrop-blur-sm"
+            key="trend-hover"
+            className={`pointer-events-none absolute bottom-[max(2.5rem,22%)] z-20 sm:bottom-10 ${
+              tooltipFlip
+                ? "w-max max-w-[calc(100%-10px)]"
+                : "max-w-[min(calc(100vw-2.5rem),280px)]"
+            }`}
             style={{
-              left: `${Math.min(94, Math.max(6, hover.xPct))}%`,
-              transform: "translateX(-50%)",
+              left: `${tooltipAnchorPct}%`,
+              transform: tooltipOuterTransform,
             }}
-            initial={{ opacity: 0, y: 8, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.98 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
-              {locale === "zh"
-                ? `第 ${hoverDisplayWeek} 周`
-                : `Week ${hoverDisplayWeek}`}
-            </div>
-            <div className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
-              {formatWeight(hoverKg, units)}
-            </div>
-            {hoverBmi !== null && (
-              <div className="mt-0.5 text-xs tabular-nums text-muted">
-                BMI {hoverBmi.toFixed(1)}
-              </div>
-            )}
-            {linked && (
-              <div className="mt-1 text-[11px] leading-snug text-muted">
+            <div className="rounded-xl border border-border bg-surface-2/95 px-3 py-2 text-left shadow-[var(--shadow-sm)] backdrop-blur-sm">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
                 {locale === "zh"
-                  ? `周节奏约 ${weeklyRateKg.toFixed(2)} 公斤/周 · 全程 ${REPORT_TREND_WEEKS} 周预览`
-                  : `~${weeklyRateKg.toFixed(2)} kg/wk pace · ${REPORT_TREND_WEEKS} wk preview`}
+                  ? `第 ${hoverDisplayWeek} 周`
+                  : `Week ${hoverDisplayWeek}`}
               </div>
-            )}
+              <div className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
+                {formatWeight(hoverKg, units)}
+              </div>
+              {hoverBmi !== null && (
+                <div className="mt-0.5 text-xs tabular-nums text-muted">
+                  BMI {hoverBmi.toFixed(1)}
+                </div>
+              )}
+              {linked && (
+                <div className="mt-1 text-[11px] leading-snug text-muted">
+                  {locale === "zh"
+                    ? `周节奏约 ${weeklyRateKg.toFixed(2)} 公斤/周 · 全程 ${REPORT_TREND_WEEKS} 周预览`
+                    : `~${weeklyRateKg.toFixed(2)} kg/wk pace · ${REPORT_TREND_WEEKS} wk preview`}
+                </div>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div
-        className="flex items-center justify-between gap-2 border-t border-border/60 py-2 text-[10px] font-semibold tabular-nums text-muted"
-        style={{
-          paddingLeft: `${(REPORT_CHART_PAD_X / REPORT_CHART_W) * 100}%`,
-          paddingRight: `${(REPORT_CHART_PAD_X / REPORT_CHART_W) * 100}%`,
-        }}
-      >
-        <span>{formatWeight(min, units)}</span>
-        <span>{formatWeight(max, units)}</span>
+      <div className="border-t border-border/60 px-1 py-2 sm:px-2">
+        <div className="flex items-start justify-between gap-3 text-muted">
+          <div className="min-w-0 flex-1">
+            <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted/90">
+              {t("step5.trendAxisCurrent")}
+            </div>
+            <div className="mt-0.5 truncate text-[11px] font-semibold tabular-nums text-foreground sm:text-xs">
+              {formatWeight(roundHalf(startKg), units)}
+            </div>
+          </div>
+          <div className="min-w-0 flex-1 text-right">
+            <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted/90">
+              {t("step5.trendAxisTarget")}
+            </div>
+            <div className="mt-0.5 truncate text-[11px] font-semibold tabular-nums text-foreground sm:text-xs">
+              {formatWeight(roundHalf(targetKg), units)}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -733,19 +794,23 @@ function Metric({
   sub: string;
 }) {
   return (
-    <div className="group relative min-w-0 overflow-hidden rounded-2xl border border-border/80 bg-surface-2/45 p-3 shadow-[0_1px_0_rgba(255,255,255,0.45)_inset] transition-[background-color,box-shadow,border-color] duration-300 hover:border-accent/25 hover:bg-surface-2/70 hover:shadow-[var(--shadow-sm)] dark:shadow-none sm:p-4">
+    <div className="group relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border/80 bg-surface-2/45 p-3 shadow-[0_1px_0_rgba(255,255,255,0.45)_inset] transition-[background-color,box-shadow,border-color] duration-300 hover:border-accent/25 hover:bg-surface-2/70 hover:shadow-[var(--shadow-sm)] dark:shadow-none sm:p-4">
       <div
         className="pointer-events-none absolute inset-y-3 left-0 w-px bg-gradient-to-b from-accent/50 via-accent/18 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-100"
         aria-hidden
       />
-      <div className="relative pl-2.5 sm:pl-3">
-        <div className="text-[9px] font-semibold uppercase tracking-[0.18em] text-muted sm:text-[10px] sm:tracking-[0.22em]">
+      <div className="relative flex min-h-0 flex-1 flex-col pl-2.5 sm:pl-3">
+        <div className="shrink-0 text-[9px] font-semibold uppercase tracking-[0.18em] text-muted sm:text-[10px] sm:tracking-[0.22em]">
           {label}
         </div>
-        <div className="mt-1.5 break-words text-lg font-semibold leading-tight tracking-tight text-foreground tabular-nums sm:mt-2 sm:text-xl">
-          {value}
+        <div className="mt-1.5 flex min-h-[2.5rem] flex-1 items-end sm:mt-2 sm:min-h-[2.75rem]">
+          <div className="min-w-0 break-words text-lg font-semibold leading-tight tracking-tight text-foreground tabular-nums sm:text-xl">
+            {value}
+          </div>
         </div>
-        <div className="mt-0.5 text-[11px] leading-snug text-muted sm:mt-1 sm:text-xs">{sub}</div>
+        <div className="mt-auto min-h-[2.25rem] shrink-0 pt-1 text-[11px] leading-snug text-muted sm:min-h-[2.5rem] sm:text-xs">
+          {sub}
+        </div>
       </div>
     </div>
   );

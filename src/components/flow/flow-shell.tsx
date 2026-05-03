@@ -187,11 +187,11 @@ export function FlowShell() {
             stageCompact ? "mb-2 px-4 sm:mb-2.5 sm:px-6" : "mb-6 px-10 sm:mb-8 sm:px-14",
           )}
         >
-          <div className="absolute left-0 top-1/2 -translate-y-1/2">
+          <div className="absolute left-0 top-1/2 z-10 -translate-y-1/2 whitespace-nowrap">
             {showHomeLink ? (
               <Link
                 href="/"
-                className="text-sm font-medium text-muted transition hover:text-foreground"
+                className="inline-flex shrink-0 text-sm font-medium text-muted transition hover:text-foreground"
                 aria-label={t("flow.home")}
               >
                 ← {t("flow.home")}
@@ -200,7 +200,7 @@ export function FlowShell() {
               <button
                 type="button"
                 onClick={onBack}
-                className="text-sm font-medium text-muted transition hover:text-foreground"
+                className="inline-flex shrink-0 text-sm font-medium text-muted transition hover:text-foreground"
                 aria-label={t("flow.back")}
               >
                 ← {t("flow.back")}

@@ -135,9 +135,6 @@ function Wheel({
   const pad = itemH * 2;
   const ref = useRef<HTMLDivElement>(null);
   const syncingRef = useRef(false);
-  /** False until programmatic scroll-to-value has settled; avoids spurious onChange from scrollTop≈0. */
-  const layoutCommittedRef = useRef(false);
-  const layoutCommitTimerRef = useRef<number | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const valueRef = useRef(value);
@@ -171,23 +168,10 @@ function Wheel({
     if (!el) return;
     if (dragging) return;
 
-    const scheduleLayoutCommitted = () => {
-      if (layoutCommitTimerRef.current != null) {
-        window.clearTimeout(layoutCommitTimerRef.current);
-        layoutCommitTimerRef.current = null;
-      }
-      layoutCommittedRef.current = false;
-      layoutCommitTimerRef.current = window.setTimeout(() => {
-        layoutCommittedRef.current = true;
-        layoutCommitTimerRef.current = null;
-      }, 120);
-    };
-
     const run = () => {
       const ch = el.clientHeight;
       if (ch < 8) return;
       scrollToIndex(index, "auto");
-      scheduleLayoutCommitted();
       setScrollTop(el.scrollTop);
       setViewportH(ch);
     };
@@ -201,10 +185,6 @@ function Wheel({
     return () => {
       cancelAnimationFrame(r1);
       ro.disconnect();
-      if (layoutCommitTimerRef.current != null) {
-        window.clearTimeout(layoutCommitTimerRef.current);
-        layoutCommitTimerRef.current = null;
-      }
     };
   }, [dragging, index, itemH, pad, items.length]);
 
@@ -230,7 +210,6 @@ function Wheel({
       if (t) window.clearTimeout(t);
       t = window.setTimeout(() => {
         if (syncingRef.current) return;
-        if (!layoutCommittedRef.current) return;
         const ch = el.clientHeight || 200;
         const idx = clientScrollTopToIndex(el.scrollTop, itemH, pad, ch, items.length);
         const next = items[idx];

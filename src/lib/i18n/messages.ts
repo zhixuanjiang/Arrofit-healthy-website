@@ -133,7 +133,13 @@ export type MessageKey =
   | "step5.reportSnapshotTitle"
   | "step5.reportSnapshotBody"
   | "step5.trendTitle"
+  | "step5.trendInlineFreq.0"
+  | "step5.trendInlineFreq.1"
+  | "step5.trendInlineFreq.2"
+  | "step5.trendInlineFreq.3"
   | "step5.trendBadge"
+  | "step5.trendAxisCurrent"
+  | "step5.trendAxisTarget"
   | "step5.planTitle"
   | "step5.planWeeklyPace"
   | "step5.planWeeklyPaceSub"
@@ -323,7 +329,13 @@ const en: Record<MessageKey, string> = {
   "step5.reportSnapshotTitle": "Report snapshot",
   "step5.reportSnapshotBody": "A quick preview from your answers—motion keeps the read light.",
   "step5.trendTitle": "Trend",
+  "step5.trendInlineFreq.0": "getting-started cadence (lighter weekly training)",
+  "step5.trendInlineFreq.1": "about 1–2 sessions/week",
+  "step5.trendInlineFreq.2": "about 3–4 sessions/week",
+  "step5.trendInlineFreq.3": "5+ sessions/week",
   "step5.trendBadge": "12W preview",
+  "step5.trendAxisCurrent": "Current",
+  "step5.trendAxisTarget": "Target",
   "step5.planTitle": "Plan snapshot",
   "step5.planWeeklyPace": "Weekly pace",
   "step5.planWeeklyPaceSub": "per week",
@@ -515,7 +527,13 @@ const zh: Record<MessageKey, string> = {
   "step5.reportSnapshotTitle": "报告快照",
   "step5.reportSnapshotBody": "以下为基于你填写数据的预览，动效仅用于阅读节奏。",
   "step5.trendTitle": "体重趋势",
+  "step5.trendInlineFreq.0": "入门节奏（较少固定频次）",
+  "step5.trendInlineFreq.1": "约每周 1–2 次运动",
+  "step5.trendInlineFreq.2": "约每周 3–4 次运动",
+  "step5.trendInlineFreq.3": "约每周 5 次及以上",
   "step5.trendBadge": "12 周预览",
+  "step5.trendAxisCurrent": "当前",
+  "step5.trendAxisTarget": "目标",
   "step5.planTitle": "训练计划概览",
   "step5.planWeeklyPace": "每周节奏",
   "step5.planWeeklyPaceSub": "每周",

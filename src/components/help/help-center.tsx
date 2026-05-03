@@ -140,8 +140,8 @@ export function HelpCenter() {
   const title = locale === "zh" ? "帮助中心" : "Help Center";
   const subtitle =
     locale === "zh"
-      ? "隐私政策、常见答疑、用户须知与联系我们。"
-      : "Policies, FAQs, user notice, and contact.";
+      ? "隐私政策、常见答疑、用户须知。"
+      : "Privacy policy, FAQs, and user notice.";
 
   return (
     <Container className="py-10 sm:py-14">
@@ -153,10 +153,10 @@ export function HelpCenter() {
           <div className="text-sm text-muted">{subtitle}</div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Link
             href="/"
-            className="rounded-full px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface-2/70 hover:text-foreground"
+            className="inline-flex shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface-2/70 hover:text-foreground"
           >
             ← {t("flow.back")}
           </Link>
