@@ -1,26 +1,88 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Warm minimal palette (beige + coffee) */
+  --bg: #fbf6ee;
+  --surface: #fffdf9;
+  --surface-2: #f6efe3;
+  --text: #1e1a16;
+  --muted: #6f625a;
+  --border: #e9dfd2;
+  --shadow: 0 10px 30px rgba(30, 26, 22, 0.08);
+  --shadow-sm: 0 6px 16px rgba(30, 26, 22, 0.06);
+
+  --accent: #b47a4b; /* caramel */
+  --accent-2: #8e5f3d; /* coffee */
+
+  --ring: rgba(180, 122, 75, 0.35);
+
+  --radius-lg: 20px;
+  --radius-md: 14px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-ring: var(--ring);
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo,
+    Consolas, "DejaVu Sans Mono", monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0f0c0a;
+    --surface: #14100d;
+    --surface-2: #1b1511;
+    --text: #f4eee7;
+    --muted: #b3a69c;
+    --border: #2b231d;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.35);
+
+    --accent: #d8a070;
+    --accent-2: #b67a4f;
+
+    --ring: rgba(216, 160, 112, 0.32);
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+html,
+body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+::selection {
+  background: rgba(180, 122, 75, 0.22);
+}
+
+/* Ripple (shopping-website click effect) */
+@keyframes app-ripple-expand {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+.app-ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  transform: scale(0);
+  animation: app-ripple-expand 0.55s linear forwards;
+  pointer-events: none;
 }

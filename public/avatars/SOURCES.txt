@@ -1,0 +1,9 @@
+Bundled avatar JPEGs (420x420 crop) — re-download:
+  curl -fsSL "<URL>" -o review-N.jpg
+
+review-1.jpg https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=420&h=420&fit=crop&q=82
+review-2.jpg https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=420&h=420&fit=crop&q=82
+review-3.jpg https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=420&h=420&fit=crop&q=82
+review-4.jpg https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=420&h=420&fit=crop&q=82
+
+License: https://unsplash.com/license

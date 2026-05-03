@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-};
+/** Flow hero + review avatars live under /public — no remote image hosts required. */
+const nextConfig: NextConfig = {};
 
 export default nextConfig;
